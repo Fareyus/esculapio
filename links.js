@@ -42,7 +42,7 @@ window.SITE_DATA = {
     },
     {
       "label": "Turnazione Centrale 2026",
-      "url": "https://docs.google.com/spreadsheets/d/16Zr8K8RBmMwz36aadtCGwlgUs5nl3WJuriIuNXd1oGY/edit?gid=1839814569#gid=1839814569"
+      "url": "https://docs.google.com/spreadsheets/d/16Zr8K8RBmMwz36aadtCGwlgUs5nl3WJuriIuNXd1oGY/edit?gid=1863884086#gid=1863884086"
     }
   ],
   "urgenti": [
