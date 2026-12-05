@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EsculapioNET · Modifica link</title>
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<script>
+// la cifratura del browser funziona solo in HTTPS
+if(location.protocol==="http:" && !["localhost","127.0.0.1"].includes(location.hostname))
+  location.replace("https:"+location.href.slice(5));
+</script>
+<style>
+:root{
+  --bg:#e8ecf6; --surface:#ffffff; --surface-2:#f2f5fc;
+  --ink:#0b1330; --muted:#4f5878; --line:#dce1ef;
+  --brand:#0e1a7a; --cyan:#0a97a8; --on-cyan:#ffffff; --teal:#08707e;
+  --danger:#c62435; --ok-ink:#0d6b39; --radius:14px;
+  --shadow:0 1px 2px rgba(11,19,48,.05),0 10px 30px rgba(11,19,48,.10);
+}
+[data-theme="dark"]{
+  --bg:#151b31; --surface:#1e2542; --surface-2:#28304f;
+  --ink:#eef1fb; --muted:#a3abd0; --line:#333c62;
+  --brand:#93a6ff; --cyan:#3ad3e2; --on-cyan:#0b1330; --teal:#3ad3e2;
+  --danger:#ff5a66; --ok-ink:#5ee79b;
+  --shadow:0 1px 0 rgba(255,255,255,.03),0 12px 28px rgba(0,0,0,.38);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);line-height:1.45;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.hidden{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:14px clamp(12px,3vw,30px) 30px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:1.2rem;margin-right:auto}
+h2{font-size:1rem;margin-bottom:10px}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;font-size:.9rem}
+button{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.88rem;font-weight:600}
+button:hover:not(:disabled){border-color:var(--cyan)}
+button:disabled{opacity:.45;cursor:default}
+button.primario{background:var(--teal);border-color:var(--teal);color:var(--on-cyan)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.campi{display:flex;flex-direction:column;gap:10px;max-width:440px}
+.campi label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600}
+.nota{font-size:.82rem;color:var(--muted)}
+.msg{font-size:.9rem;font-weight:600;white-space:pre-line}
+.msg.errore{color:var(--danger)} .msg.ok{color:var(--ok-ink)}
+#schede{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#schede button[aria-pressed="true"]{border-color:var(--teal);color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+.riga{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:9px 10px;margin-bottom:8px}
+.frecce{display:flex;gap:4px;grid-row:span 2}
+.frecce button{width:36px;padding:8px 0}
+.r-url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem!important}
+.opzioni{grid-column:2/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.opzioni select{padding:4px 8px;font-size:.8rem}
+.opzioni label{display:flex;gap:5px;align-items:center}
+.r-elimina{margin-left:auto;padding:4px 10px;font-size:.78rem;color:var(--danger)}
+.barra{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.barra .msg{flex:1;min-width:200px}
+@media(max-width:640px){
+  .riga{grid-template-columns:auto minmax(0,1fr)}
+  .r-url{grid-column:2}
+  .frecce{flex-direction:column;grid-row:span 3;align-self:start}
+  .opzioni{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Modifica link</h1>
+    <a href="./">← Torna al portale</a>
+    <button id="tema" type="button" aria-label="Cambia tema">◐</button>
+  </header>
+
+  <section class="box" id="accesso">
+    <form class="campi" id="form-accesso">
+      <label>Password <input id="password" type="password" autocomplete="current-password" autofocus></label>
+      <button class="primario" id="entra" type="submit">Entra</button>
+      <p class="msg" id="stato-accesso" aria-live="polite"></p>
+      <button id="apri-config" type="button">Configura chiave</button>
+    </form>
+  </section>
+
+  <section class="box hidden" id="configura">
+    <h2>Configura chiave</h2>
+    <form class="campi" id="form-config">
+      <p class="nota">Serve alla prima installazione e quando la chiave di GitHub scade. Come crearla è spiegato nella guida.</p>
+      <label>Chiave di GitHub <input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+      <label>Password nuova (almeno 4 caratteri) <input id="pw1" type="password" autocomplete="new-password"></label>
+      <label>Ripeti la password <input id="pw2" type="password" autocomplete="new-password"></label>
+      <button class="primario" id="salva-chiave" type="submit">Salva chiave</button>
+      <button id="chiudi-config" type="button">Chiudi</button>
+      <p class="msg" id="stato-config" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="hidden" id="editor">
+    <nav id="schede" aria-label="Sezioni"></nav>
+    <div id="righe"></div>
+    <button id="aggiungi" type="button">+ aggiungi link</button>
+    <div class="barra">
+      <p class="msg" id="stato" aria-live="polite"></p>
+      <button class="hidden" id="ricarica" type="button">Ricarica i link</button>
+      <button id="annulla" type="button">Annulla</button>
+      <button class="primario" id="salva" type="button">Salva per tutti</button>
+    </div>
+  </section>
+</div>
+
+<script src="link-core.js"></script>
+<script src="modifica-core.js"></script>
+<script>
+const API = "https://api.github.com";
+const REPO = "Fareyus/esculapio";
+const RAMO = "main";
+
+const $ = (id) => document.getElementById(id);
+const github = (token) => ModificaCore.client({ token, repo: REPO, ramo: RAMO, api: API });
+const MESSAGGI = {
+  password: "Password errata.",
+  chiave: "La chiave non è più valida: va rinnovata (vedi la guida).",
+  conflitto: "Qualcun altro ha salvato nel frattempo: ricarica i link e rifai la modifica.",
+  rete: "GitHub non è raggiungibile: riprova tra poco.",
+  altro: "GitHub non ha accettato la richiesta: riprova tra poco.",
+};
+const spiega = (e) => MESSAGGI[e && e.tipo] || (e && e.message) || MESSAGGI.altro;
+function messaggio(id, testo, tipo) { const m = $(id); m.textContent = testo; m.className = "msg" + (tipo ? " " + tipo : ""); }
+function mostra(id) { ["accesso", "configura", "editor"].forEach((s) => $(s).classList.toggle("hidden", s !== id)); }
+
+let token = null;           // solo in memoria
+let originale = null;       // ultima versione letta o salvata
+let dati = null;            // versione in modifica
+let sha = null;
+let sezione = "comune";
+let occupato = false;
+
+const modificato = () => !!dati && JSON.stringify(dati) !== JSON.stringify(originale);
+const copia = (d) => JSON.parse(JSON.stringify(d));
+
+function el(tag, cls, testo) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (testo != null) e.textContent = testo;
+  return e;
+}
+function bottone(cls, testo, etichetta, azione) {
+  const b = el("button", cls, testo); b.type = "button"; b.setAttribute("aria-label", etichetta); b.onclick = azione; return b;
+}
+function campo(cls, valore, etichetta, suInput) {
+  const i = el("input", cls); i.value = valore; i.placeholder = etichetta; i.setAttribute("aria-label", etichetta);
+  i.spellcheck = false; i.oninput = () => { suInput(i.value); messaggio("stato", ""); }; return i;
+}
+function spunta(cls, testo, link, nome) {
+  const l = el("label"), i = el("input", cls); i.type = "checkbox"; i.checked = link[nome] === true;
+  i.onchange = () => { if (i.checked) link[nome] = true; else delete link[nome]; };
+  l.append(i, testo); return l;
+}
+
+function disegna() {
+  $("schede").replaceChildren(...LinkCore.SEZIONI.map((s) => {
+    const b = bottone("", `${LinkCore.NOMI[s]} · ${dati[s].length}`, LinkCore.NOMI[s], () => { sezione = s; disegna(); });
+    b.dataset.sez = s; b.setAttribute("aria-pressed", s === sezione); return b;
+  }));
+  const cambia = (nuovi, fuoco) => { dati = nuovi; messaggio("stato", ""); disegna(); if (fuoco) { const e = document.querySelector(fuoco); if (e) e.focus(); } };
+  $("righe").replaceChildren(...dati[sezione].map((link, i) => {
+    const riga = el("div", "riga"), frecce = el("div", "frecce");
+    const freccia = (cls, segno, nome, delta) => {
+      const b = bottone(cls, segno, nome, () => cambia(ModificaCore.sposta(dati, sezione, i, delta), `#righe .riga:nth-child(${i + delta + 1}) .${cls}`));
+      b.disabled = i + delta < 0 || i + delta >= dati[sezione].length; return b;
+    };
+    frecce.append(freccia("r-su", "↑", "Sposta su", -1), freccia("r-giu", "↓", "Sposta giù", 1));
+    const opzioni = el("div", "opzioni"), sel = el("select", "r-sez");
+    sel.setAttribute("aria-label", "Sezione");
+    LinkCore.SEZIONI.forEach((s) => sel.add(new Option(LinkCore.NOMI[s], s, false, s === sezione)));
+    sel.onchange = () => cambia(ModificaCore.cambiaSezione(dati, sezione, i, sel.value));
+    opzioni.append(sel, spunta("r-lan", "solo rete interna (lan)", link, "intranet"), spunta("r-dash", "dashboard", link, "dashboard"),
+      bottone("r-elimina", "Elimina", "Elimina " + link.label, () => {
+        if (confirm(`Eliminare “${link.label || "riga vuota"}”?`)) cambia(ModificaCore.elimina(dati, sezione, i));
+      }));
+    riga.append(frecce, campo("r-titolo", link.label, "Titolo", (v) => (link.label = v)),
+      campo("r-url", link.url, "Indirizzo (https://…)", (v) => (link.url = v)), opzioni);
+    return riga;
+  }));
+}
+
+async function caricaLink() {
+  const f = await github(token).leggi("links.js");
+  let letti;
+  try { letti = LinkCore.analizza(f.testo); }
+  catch (e) { throw new Error("Il file dei link su GitHub è rovinato: ripristina la versione precedente (vedi la guida)."); }
+  sha = f.sha; originale = letti; dati = copia(letti);
+  $("ricarica").classList.add("hidden"); messaggio("stato", "");
+  disegna();
+}
+
+async function leggiChiave() {
+  try {
+    const f = await github(null).leggi("chiave.json");
+    return f && JSON.parse(f.testo);
+  } catch (e) { // es. troppe richieste anonime dalla stessa rete: copia pubblicata col sito
+    const r = await fetch("chiave.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw e;
+    return r.json();
+  }
+}
+
+$("form-accesso").onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (occupato) return;
+  occupato = true; $("entra").disabled = true; messaggio("stato-accesso", "Controllo…");
+  try {
+    const chiave = await leggiChiave();
+    if (!chiave) { mostra("configura"); messaggio("stato-accesso", ""); return; }
+    token = await ModificaCore.decifra(chiave, $("password").value);
+    await caricaLink();
+    $("password").value = ""; messaggio("stato-accesso", ""); mostra("editor");
+  } catch (e) {
+    messaggio("stato-accesso", spiega(e), "errore");
+  } finally { occupato = false; $("entra").disabled = false; }
+};
+
+$("form-config").onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (occupato) return;
+  const t = $("token").value.trim(), a = $("pw1").value.trim(), b = $("pw2").value.trim();
+  if (!t) return messaggio("stato-config", "Incolla la chiave di GitHub.", "errore");
+  if (a.length < 4) return messaggio("stato-config", "La password deve avere almeno 4 caratteri.", "errore");
+  if (a.normalize("NFC") !== b.normalize("NFC")) return messaggio("stato-config", "Le due password sono diverse.", "errore");
+  occupato = true; $("salva-chiave").disabled = true; messaggio("stato-config", "Salvataggio…");
+  try {
+    const gh = github(t), prima = await gh.leggi("chiave.json");
+    await gh.scrivi("chiave.json", JSON.stringify(await ModificaCore.cifra(t, a)) + "\n", prima && prima.sha, "link: aggiorna chiave");
+    if (token) token = t;
+    $("token").value = $("pw1").value = $("pw2").value = "";
+    messaggio("stato-config", "Chiave salvata. La password è attiva da subito.", "ok");
+  } catch (e) {
+    messaggio("stato-config", e.tipo === "chiave" ? "GitHub rifiuta questa chiave: controlla di averla copiata tutta e che possa scrivere nel repository." : spiega(e), "errore");
+  } finally { occupato = false; $("salva-chiave").disabled = false; }
+};
+
+$("apri-config").onclick = () => { mostra("configura"); messaggio("stato-config", ""); };
+$("chiudi-config").onclick = () => { $("token").value = $("pw1").value = $("pw2").value = ""; mostra(dati ? "editor" : "accesso"); };
+
+$("aggiungi").onclick = () => {
+  dati = ModificaCore.aggiungi(dati, sezione); disegna();
+  document.querySelector("#righe .riga:last-child .r-titolo").focus();
+};
+$("annulla").onclick = () => {
+  if (modificato() && !confirm("Annullare le modifiche non salvate?")) return;
+  dati = copia(originale); messaggio("stato", ""); disegna();
+};
+$("ricarica").onclick = async () => {
+  if (modificato() && !confirm("Ricaricando perdi le modifiche non salvate. Continuare?")) return;
+  try { await caricaLink(); } catch (e) { messaggio("stato", spiega(e), "errore"); }
+};
+
+function blocca(si) { // durante il salvataggio non si tocca nulla
+  occupato = si;
+  ["salva", "annulla", "aggiungi", "ricarica"].forEach((id) => ($(id).disabled = si));
+  $("righe").inert = si; $("schede").inert = si;
+}
+$("salva").onclick = async () => {
+  if (occupato) return;
+  const pronti = LinkCore.pulisci(dati), errori = LinkCore.valida(pronti);
+  if (errori.length) return messaggio("stato", errori.join("\n"), "errore");
+  if (JSON.stringify(pronti) === JSON.stringify(originale)) return messaggio("stato", "Non ci sono modifiche da salvare.");
+  blocca(true); messaggio("stato", "Salvataggio…");
+  try {
+    sha = (await github(token).scrivi("links.js", LinkCore.serializza(pronti), sha, "link: modifica dalla paginetta")).sha;
+    originale = pronti; dati = copia(pronti); disegna();
+    messaggio("stato", "Salvato. Sulle postazioni compare entro qualche minuto.", "ok");
+  } catch (e) {
+    if (e.tipo === "conflitto") $("ricarica").classList.remove("hidden");
+    messaggio("stato", spiega(e), "errore");
+  } finally { blocca(false); }
+};
+
+addEventListener("beforeunload", (e) => { if (modificato()) { e.preventDefault(); e.returnValue = ""; } });
+
+const root = document.documentElement;
+try { const t = localStorage.getItem("esc-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("tema").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("esc-theme", root.dataset.theme); } catch (e) {}
+};
+
+leggiChiave().then((c) => { if (!c) mostra("configura"); }).catch(() => {});
+</script>
+</body>
+</html>
