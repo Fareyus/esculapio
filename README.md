@@ -16,36 +16,21 @@ Disponibile su **[fareyus.github.io/esculapio](https://fareyus.github.io/esculap
 
 ## Come aggiungere o modificare un link
 
-Apri `index.html` e trova il blocco `const SITE_DATA = {` in cima allo script.
-Ogni sezione è un array di oggetti `{ label, url }`. Aggiungi `intranet: true` per mostrare il badge.
+In fondo al portale: **Modifica link** (`modifica.html`). Con la password si cambiano ordine,
+titoli e indirizzi, e **Salva per tutti** pubblica la modifica. Istruzioni, chiave di GitHub,
+ripristino e passaggio di consegne: [docs/guida-modifica-link.md](docs/guida-modifica-link.md).
 
-```js
-const SITE_DATA = {
-  comune: [
-    { label: "Mail USL Centro", url: "https://webmail.sanita.toscana.it/" },
-    { label: "Nuovo Link",      url: "https://esempio.it/" },        // ← aggiunto
-    { label: "Link Intranet",   url: "http://intranet.locale/",  intranet: true },
-  ],
-  urgenti:   [ ... ],
-  emergenza: [ ... ],
-  archivio:  [ ... ],   // link poco usati, collassati di default
-};
-```
-
-Dopo la modifica:
-
-```bash
-git add index.html
-git commit -m "update: descrizione della modifica"
-git push
-```
-
-GitHub Pages si aggiorna in circa 30 secondi.
+I link stanno in `links.js` (JSON valido dopo `window.SITE_DATA =`).
 
 ## Struttura
 
 ```
-index.html   # unico file del sito — HTML, CSS e JS incorporati, zero dipendenze
+index.html   # il portale — HTML, CSS e JS incorporati, zero dipendenze
+links.js     # i link (li riscrive la paginetta)
+modifica.html        # paginetta di modifica dei link
+link-core.js         # validazione e lettura dei link
+modifica-core.js     # chiave cifrata e salvataggio su GitHub
+chiave.json          # chiave GitHub cifrata (creata da modifica.html)
 logo.png     # logo EsculapioNET usato nell'header
 favicon.png  # icona della scheda browser
 robots.txt   # noindex — pagina a uso interno
