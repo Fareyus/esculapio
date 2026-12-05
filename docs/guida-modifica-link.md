@@ -13,6 +13,9 @@
 
 L'indirizzo va copiato intero, compreso `https://`.
 
+**Se una postazione non mostra la modifica** dopo qualche minuto, ricarica la pagina del
+portale (tasto F5).
+
 ## La chiave di GitHub (prima volta, o quando smette di funzionare)
 
 La paginetta salva usando una "chiave" dell'account GitHub che possiede il sito.
@@ -29,6 +32,7 @@ La paginetta salva usando una "chiave" dell'account GitHub che possiede il sito.
 5. Apri la paginetta → **Configura chiave**, incolla la chiave, scegli la password
    (almeno 4 caratteri), premi **Salva chiave**.
 
+Se il browser propone di **memorizzare** la chiave, rispondi di no.
 Non mandare la chiave per mail o in chat. GitHub elimina le chiavi inutilizzate da un anno.
 
 **Messaggio "La chiave non è più valida":** è scaduta o è stata cancellata. Rifai i passi qui sopra.

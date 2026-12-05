@@ -137,6 +137,21 @@ async function paginetta() {
   check("errori: con 500 le modifiche restano", (await righe(p))[0] === "Resta" && !(await p.eval(`document.getElementById('salva').disabled`)));
   await stub("/__api?stato=0");
 
+  await p.click("#annulla");
+  await val(p, "#righe .riga .r-titolo", "Persa");
+  await stub("/__persa"); await p.click("#salva");
+  check("risposta persa: avvisa della rete", await stato(p, "/riprova tra poco/"), await testo(p, "#stato"));
+  await p.click("#salva");
+  check("risposta persa: al nuovo tentativo risulta salvato", await stato(p, "/^Salvato/"), await testo(p, "#stato"));
+  await val(p, "#righe .riga .r-titolo", "Dopo"); await p.click("#salva"); await p.wait(900);
+  check("risposta persa: il salvataggio successivo funziona", (await leggi()).archivio[0].label === "Dopo", await testo(p, "#stato"));
+  check("config: il campo chiave non è di tipo password", await p.eval(`(()=>{const t=document.getElementById('token'); return t.type==='text' && getComputedStyle(t).webkitTextSecurity==='disc'})()`));
+  check("config: il nome utente per il browser non è la chiave", await p.eval(`(()=>{const f=[...document.querySelectorAll('#form-config input')]; const i=f.findIndex(e=>e.id==='pw1'); return f[i-1].autocomplete==='username' && f[i-1].value!==''})()`));
+  await stub("/__manca"); await p.eval("location.reload()"); await p.wait(1500);
+  await entra(p, "abcd");
+  check("accesso: links.js mancante → messaggio giusto", await attendi(p, `/non si trova/.test(document.getElementById('stato-accesso').textContent)`), await testo(p, "#stato-accesso"));
+  await stub("/__reset");
+
   await p.shot(OUT + "/modifica-chiaro.png");
   await p.click("#tema"); await p.shot(OUT + "/modifica-scuro.png"); await p.click("#tema");
   await p.viewport(390, 800); await p.wait(300);

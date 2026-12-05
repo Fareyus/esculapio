@@ -197,4 +197,5 @@ test("operazioni sulle righe", () => {
 - [ ] **Step 2:** `git fetch`; se su `main` è cambiato `SITE_DATA` dopo il Task 1, riportare le modifiche in `links.js` prima di unire.
 - [ ] **Step 3:** Chiedere conferma, poi unire in `main` e `git push git@github-esculapio:Fareyus/esculapio.git main`.
 - [ ] **Step 4:** L'utente crea la chiave su GitHub e la incolla in `https://esculapio.secronius.it/modifica.html` → "Configura chiave" (mai in chat).
-- [ ] **Step 5:** Dalla postazione della centrale: cambiare un titolo, salvare, verificare sul portale, rimetterlo. `git pull`.
+- [ ] **Step 5:** Ricaricare una volta il portale su **ogni** postazione: la vecchia pagina rimasta aperta non si aggiorna da sola.
+- [ ] **Step 6:** Dalla postazione della centrale: cambiare un titolo, salvare, verificare sul portale, rimetterlo. `git pull`.

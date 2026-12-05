@@ -54,6 +54,7 @@ button.primario{background:var(--teal);border-color:var(--teal);color:var(--on-c
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:9px 10px;margin-bottom:8px}
 .frecce{display:flex;gap:4px;grid-row:span 2}
 .frecce button{width:36px;padding:8px 0}
+#token{-webkit-text-security:disc}
 .r-url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem!important}
 .opzioni{grid-column:2/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
 .opzioni select{padding:4px 8px;font-size:.8rem}
@@ -91,7 +92,8 @@ button.primario{background:var(--teal);border-color:var(--teal);color:var(--on-c
     <h2>Configura chiave</h2>
     <form class="campi" id="form-config">
       <p class="nota">Serve alla prima installazione e quando la chiave di GitHub scade. Come crearla è spiegato nella <a href="https://github.com/Fareyus/esculapio/blob/main/docs/guida-modifica-link.md" target="_blank" rel="noopener">guida</a>.</p>
-      <label>Chiave di GitHub <input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+      <label>Chiave di GitHub <input id="token" type="text" autocomplete="off" spellcheck="false"></label>
+      <input class="hidden" type="text" autocomplete="username" value="modifica-link" readonly tabindex="-1" aria-hidden="true">
       <label>Password nuova (almeno 4 caratteri) <input id="pw1" type="password" autocomplete="new-password"></label>
       <label>Ripeti la password <input id="pw2" type="password" autocomplete="new-password"></label>
       <button class="primario" id="salva-chiave" type="submit">Salva chiave</button>
@@ -121,6 +123,7 @@ const REPO = "Fareyus/esculapio";
 const RAMO = "main";
 
 const $ = (id) => document.getElementById(id);
+if (!CSS.supports("-webkit-text-security", "disc")) $("token").type = "password";
 const github = (token) => ModificaCore.client({ token, repo: REPO, ramo: RAMO, api: API });
 const MESSAGGI = {
   password: "Password errata.",
@@ -191,6 +194,7 @@ function disegna() {
 
 async function caricaLink() {
   const f = await github(token).leggi("links.js");
+  if (!f) throw new Error("Il file dei link non si trova su GitHub: controlla il nome del repository (vedi la guida).");
   let letti;
   try { letti = LinkCore.analizza(f.testo); }
   catch (e) { throw new Error("Il file dei link su GitHub è rovinato: ripristina la versione precedente (vedi la guida)."); }
@@ -265,6 +269,11 @@ function blocca(si) { // durante il salvataggio non si tocca nulla
   ["salva", "annulla", "aggiungi", "ricarica"].forEach((id) => ($(id).disabled = si));
   $("righe").inert = si; $("schede").inert = si;
 }
+function salvato(pronti, nuovaSha) {
+  sha = nuovaSha; originale = pronti; dati = copia(pronti);
+  $("ricarica").classList.add("hidden"); disegna();
+  messaggio("stato", "Salvato. Sulle postazioni compare entro qualche minuto.", "ok");
+}
 $("salva").onclick = async () => {
   if (occupato) return;
   const pronti = LinkCore.pulisci(dati), errori = LinkCore.valida(pronti);
@@ -272,11 +281,16 @@ $("salva").onclick = async () => {
   if (JSON.stringify(pronti) === JSON.stringify(originale)) return messaggio("stato", "Non ci sono modifiche da salvare.");
   blocca(true); messaggio("stato", "Salvataggio…");
   try {
-    sha = (await github(token).scrivi("links.js", LinkCore.serializza(pronti), sha, "link: modifica dalla paginetta")).sha;
-    originale = pronti; dati = copia(pronti); disegna();
-    messaggio("stato", "Salvato. Sulle postazioni compare entro qualche minuto.", "ok");
+    salvato(pronti, (await github(token).scrivi("links.js", LinkCore.serializza(pronti), sha, "link: modifica dalla paginetta")).sha);
   } catch (e) {
-    if (e.tipo === "conflitto") $("ricarica").classList.remove("hidden");
+    if (e.tipo === "conflitto") {
+      // il "conflitto" può essere il nostro stesso salvataggio, riuscito ma con la risposta persa
+      try {
+        const f = await github(token).leggi("links.js");
+        if (f && f.testo === LinkCore.serializza(pronti)) return salvato(pronti, f.sha);
+      } catch (x) {}
+      $("ricarica").classList.remove("hidden");
+    }
     messaggio("stato", spiega(e), "errore");
   } finally { blocca(false); }
 };
